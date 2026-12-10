@@ -1,0 +1,38 @@
+/* NEXOR design tokens (from the Design Language System v1.0).
+   This is the only place colours, fonts, radii and motion are defined. */
+:root {
+  /* Palette */
+  --midnight: #0F1A32;
+  --indigo: #253A59;
+  --electric: #4169E1;
+  --ice: #CFDBFF;
+  --cloud: #F5F7FC;
+  --text-secondary: #56657D;
+
+  /* Status colours (always shown with text and an icon) */
+  --success: #15803D;
+  --warning: #B45309;
+  --error: #B42318;
+  --info: #1D4ED8;
+
+  /* Type */
+  --font-body: 'Inter var', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk Variable', 'Inter var', sans-serif;
+
+  /* Shape and motion */
+  --radius-field: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-feature: 28px;
+  --fast: 150ms;
+  --normal: 200ms;
+
+  /* Re-point PrimeReact's theme variables at the NEXOR tokens */
+  --primary-color: var(--electric);
+  --primary-color-text: #fff;
+  --font-family: var(--font-body);
+  --border-radius: var(--radius-field);
+  --text-color: var(--midnight);
+  --text-color-secondary: var(--text-secondary);
+  --surface-ground: var(--cloud);
+}

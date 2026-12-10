@@ -1,0 +1,9 @@
+# Secrets: never commit your Groq key
+.env.local
+# Dependencies and build output
+node_modules/
+dist/
+target/
+.vscode/
+
+.nexor-accounts/
