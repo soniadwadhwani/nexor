@@ -6,8 +6,8 @@ RUN mvn -q -DskipTests package
 
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-ENV SERVER_PORT=8080
+ENV PORT=80
 ENV JAVA_TOOL_OPTIONS="-XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1"
 COPY --from=build /app/target/nexor-backend-1.0.0.jar /app/app.jar
-EXPOSE 8080
+EXPOSE 80
 ENTRYPOINT ["java","-jar","/app/app.jar"]
