@@ -1,0 +1,6 @@
+target/
+build/
+.git
+.env*
+Dockerfile*
+.nexor-accounts/
