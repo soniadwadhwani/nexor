@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
 import org.springframework.web.server.ResponseStatusException;
 
 /**
@@ -50,18 +51,22 @@ public class ChatController {
 
     private final RestClient groq = RestClient.create("https://api.groq.com/openai/v1");
     private final ObjectMapper json;
-    private final String apiKey;
+    private final List<String> apiKeys;
     private final String model;
 
-    public ChatController(ObjectMapper json, @Value("${groq.api-key}") String apiKey, @Value("${groq.model}") String model) {
+    public ChatController(ObjectMapper json, @Value("${groq.api-key}") String apiKey, @Value("${GROQ_API_KEY_BACKUP1:}") String backup1,
+                          @Value("${GROQ_API_KEY_BACKUP2:}") String backup2,
+                          @Value("${GROQ_API_KEY_BACKUP3:}") String backup3,
+                          @Value("${groq.model}") String model) {
         this.json = json;
-        this.apiKey = apiKey;
+        this.apiKeys = List.of(apiKey, backup1, backup2, backup3).stream()
+                .map(String::strip).filter(key -> !key.isEmpty()).distinct().toList();
         this.model = model;
     }
 
     @PostMapping("/chat")
     public ChatReply chat(@Valid @RequestBody ChatRequest request) {
-        if (apiKey.isBlank()) {
+        if (apiKeys.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.SERVICE_UNAVAILABLE,
                     "The AI assistant is not set up yet. Add GROQ_API_KEY to .env.local and restart the backend.");
         }
@@ -82,14 +87,7 @@ public class ChatController {
                 "response_format", Map.of("type", "json_object"));
 
         try {
-            JsonNode response = groq.post()
-                    .uri("/chat/completions")
-                    .header("Authorization", "Bearer " + apiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(json.writeValueAsBytes(body))
-                    .retrieve()
-                    .body(JsonNode.class);
-
+            JsonNode response = complete(json.writeValueAsBytes(body));
             String content = response.at("/choices/0/message/content").asText();
             ChatReply reply = json.readValue(content, ChatReply.class);
             return new ChatReply(reply.reply(), reply.followUps() == null ? List.of() : reply.followUps());
@@ -100,5 +98,29 @@ public class ChatController {
             org.slf4j.LoggerFactory.getLogger(ChatController.class).warn("Groq request failed: {}", reason);
             throw new ResponseStatusException(HttpStatus.BAD_GATEWAY, "The assistant could not answer just now. Please try again.");
         }
+    }
+
+    private JsonNode complete(byte[] body) throws JsonProcessingException {
+        for (String apiKey : apiKeys) {
+            try {
+                return groq.post()
+                    .uri("/chat/completions")
+                    .header("Authorization", "Bearer " + apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .body(JsonNode.class);
+            } catch (RestClientResponseException error) {
+                int status = error.getStatusCode().value();
+                if (status == 429 || status == 402) continue;
+                if (status == 400) {
+                    JsonNode details = json.readTree(error.getResponseBodyAsString());
+                    if (details != null && "blocked_api_access".equals(details.at("/error/code").asText())) continue;
+                }
+                throw error;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS,
+                "The AI assistant has reached its usage limit. Please try again later.");
     }
 }
