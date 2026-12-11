@@ -13,5 +13,6 @@ import './styles/tokens.css';
 import './styles/app.css';
 
 import App from './App.jsx';
+import Health from './components/Health.jsx';
 
-createRoot(document.getElementById('root')).render(<App />);
+createRoot(document.getElementById('root')).render(['/health', '/health/'].includes(window.location.pathname) ? <Health /> : <App />);

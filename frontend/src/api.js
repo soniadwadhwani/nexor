@@ -1,6 +1,6 @@
 // One small helper for every call to the Java backend.
 // VITE_API_URL is only needed after deployment; locally the Vite proxy handles /api.
-const BASE = import.meta.env.VITE_API_URL || '/api';
+export const BASE = import.meta.env.VITE_API_URL || '/api';
 
 export async function post(path, body) {
   let res;

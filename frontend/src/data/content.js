@@ -67,6 +67,6 @@ export const FAQS = [
 // Footer links: `to` scrolls to a section, `open` opens a dialog, links with neither are plain text in this demo.
 export const FOOTER = [
   { title: 'Explore', links: [{ label: 'Necessities', to: '#requirements' }, { label: 'Recommendations', to: '#matches' }, { label: 'Calculators', to: '#tools' }] },
-  { title: 'NEXOR', links: [{ label: 'How it works', open: 'how' }, { label: 'About us', to: '#trust' }, { label: 'Security', to: '#trust' }, { label: 'Help centre', open: 'contact' }] },
+  { title: 'NEXOR', links: [{ label: 'How it works', open: 'how' }, { label: 'About us', to: '#trust' }, { label: 'Security', to: '#trust' }, { label: 'Help centre', open: 'contact' }, { label: 'Service health', to: '/health' }] },
   { title: 'Legal', links: [{ label: 'Privacy' }, { label: 'Terms of use' }, { label: 'Disclosures' }, { label: 'Grievance contact', open: 'contact' }] },
 ];
